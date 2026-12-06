@@ -7,7 +7,7 @@ import java.util.Locale
 object Prices {
 
     private val wholeDollars: NumberFormat =
-        NumberFormat.getNumberInstance(Locale.CA).apply { maximumFractionDigits = 0 }
+        NumberFormat.getNumberInstance(Locale.CANADA).apply { maximumFractionDigits = 0 }
 
     /** 8999 -> "$89.99"; 7500 -> "$75"; 129900 -> "$1,299.00". */
     fun format(priceCents: Long): String {

@@ -45,7 +45,7 @@ class GiftDataTest {
 
     @Test
     fun parsesExportShape() {
-        val ds = GiftData.parse(sample)
+        val ds = GiftDataset.parse(sample)
         assertEquals(2, ds.people.size)
         assertEquals("Leans toward: toque", ds.person("paige")?.tasteNote)
         assertNull(ds.person("sean")?.tasteNote)

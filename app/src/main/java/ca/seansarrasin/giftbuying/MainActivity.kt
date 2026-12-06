@@ -56,7 +56,7 @@ class MainActivity : Activity() {
         val initial = GiftPrefs.loadDataJson(this) ?: readBundledData()
         if (initial != null) {
             try {
-                dataset = GiftData.parse(initial)
+                dataset = GiftDataset.parse(initial)
             } catch (e: Exception) {
                 dataset = null
             }
@@ -86,7 +86,7 @@ class MainActivity : Activity() {
             val text = DataFetcher.fetchData(System.currentTimeMillis())
             val parsed = text?.let {
                 try {
-                    GiftData.parse(it)
+                    GiftDataset.parse(it)
                 } catch (e: Exception) {
                     null
                 }
