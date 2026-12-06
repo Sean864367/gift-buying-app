@@ -75,7 +75,7 @@ class GiftDataTest {
     @Test
     fun priceFormatting() {
         assertEquals("$89.99", Prices.format(8999))
-        assertEquals("$1,299.00", Prices.format(129900))
+        assertEquals("$1,299", Prices.format(129900))
         assertEquals("$0.05", Prices.format(5))
         assertEquals("$75", Prices.format(7500))
     }
