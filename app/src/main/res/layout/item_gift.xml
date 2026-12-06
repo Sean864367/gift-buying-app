@@ -1,0 +1,85 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:orientation="vertical"
+    android:background="@drawable/card_bg"
+    android:padding="8dp">
+
+    <FrameLayout
+        android:layout_width="match_parent"
+        android:layout_height="140dp">
+
+        <TextView
+            android:id="@+id/card_tile"
+            android:layout_width="match_parent"
+            android:layout_height="match_parent"
+            android:background="#2A4756"
+            android:gravity="center"
+            android:textColor="#FFC94D"
+            android:textSize="52sp"
+            android:textStyle="bold" />
+
+        <ImageView
+            android:id="@+id/card_image"
+            android:layout_width="match_parent"
+            android:layout_height="match_parent"
+            android:scaleType="centerCrop"
+            android:visibility="gone"
+            android:contentDescription="Product photo" />
+
+        <TextView
+            android:id="@+id/card_menu"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_gravity="top|end"
+            android:background="#8010222B"
+            android:paddingLeft="10dp"
+            android:paddingRight="10dp"
+            android:paddingTop="2dp"
+            android:paddingBottom="4dp"
+            android:text="⋯"
+            android:textColor="#FFFFFF"
+            android:textSize="18sp"
+            android:contentDescription="Card actions" />
+    </FrameLayout>
+
+    <TextView
+        android:id="@+id/card_name"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:paddingTop="8dp"
+        android:maxLines="2"
+        android:ellipsize="end"
+        android:textColor="#FFFFFF"
+        android:textSize="14sp"
+        android:textStyle="bold" />
+
+    <TextView
+        android:id="@+id/card_price"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:paddingTop="2dp"
+        android:textColor="#FFC94D"
+        android:textSize="14sp" />
+
+    <TextView
+        android:id="@+id/card_retailer"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:textColor="#9FB8C4"
+        android:textSize="12sp" />
+
+    <TextView
+        android:id="@+id/card_status"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="6dp"
+        android:paddingLeft="8dp"
+        android:paddingRight="8dp"
+        android:paddingTop="2dp"
+        android:paddingBottom="2dp"
+        android:textColor="#10222B"
+        android:textSize="11sp"
+        android:textStyle="bold" />
+</LinearLayout>
