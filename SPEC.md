@@ -109,3 +109,36 @@ sandbox: no JDK on PATH, Gradle daemon TCP blocked — same as Fernie Cam).
 - Unverified: on-device behaviour (install, rendering, actions) can only
   be confirmed once Sean installs the APK — no emulator is viable in the
   sandbox (same limitation as Fernie Cam vc1–vc4).
+
+## v1.1 (versionCode 2, versionName 1.1) — back navigation rule, Dec 6, 2026
+
+Sean's standing back-navigation rule (Dec 6, 2026): Android back inside
+an app returns to the previous in-app screen; only at the root, where
+back would leave the app, a confirmation prompt appears first.
+
+- Person switching now records history in a pure-Kotlin `NavStack`
+  (the person being left is pushed; re-tapping the current person
+  records nothing). `MainActivity` extends `ComponentActivity`
+  (androidx.activity 1.9.3) and registers an `OnBackPressedCallback`:
+  back pops the most recently left person and shows them; with an empty
+  stack (the root) back shows "Leave Gift Buying?" — Stay / Leave.
+  Card menus are dialogs and still dismiss on back as before.
+- Tests: 4 new `NavStackTest` cases (empty-stack root pop → null,
+  push/pop returns the person left, same-person push is a no-op,
+  reverse-visit-order pops), written before the implementation.
+- Release run: https://github.com/Sean864367/gift-buying-app/actions/runs/47660849681
+  — **conclusion: success**. Unit tests, verbatim from the run's report
+  step: `UNIT TEST TOTALS: tests=21 failures=0 errors=0 skipped=0`
+  (the v1 suite of 17 plus the 4 new NavStack tests).
+- APK inspected locally (downloaded from the release):
+  `aapt dump badging` → `package: name='ca.seansarrasin.giftbuying'
+  versionCode='2' versionName='1.1'`; `apksigner verify` → signature
+  valid, signer SHA-256
+  `9e17e4e01a08835ab92a31347953305aae801a4dd411e371ffb9f866190e9e70`
+  — identical to v1 (same keystore). APK 1,701,591 bytes.
+- Published prerelease: tag `apk-v2-47660849681`, asset
+  `gift-buying-v2.apk` —
+  https://github.com/Sean864367/gift-buying-app/releases/download/apk-v2-47660849681/gift-buying-v2.apk
+- Unverified: on-device back-gesture feel (person-to-person return and
+  the root exit prompt) can only be confirmed once Sean installs the
+  APK — no emulator is viable in the sandbox (same limitation as v1).
