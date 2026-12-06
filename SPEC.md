@@ -76,4 +76,36 @@ candidates are same-kind reserves; op-log JSON round-trip),
 
 ### Verification
 
-<!-- Filled in from the CI release run after dispatch. -->
+CI is the verification route (local Gradle is not viable in the build
+sandbox: no JDK on PATH, Gradle daemon TCP blocked — same as Fernie Cam).
+
+- Release run: https://github.com/Sean864367/gift-buying-app/actions/runs/47656506624
+  — **conclusion: success**, `BUILD SUCCESSFUL in 43s`.
+- Unit tests, verbatim from the run's report step:
+  `UNIT TEST TOTALS: tests=17 failures=0 errors=0 skipped=0`
+  (11 GiftStoreTest + 2 GiftDataTest + 4 MiniJsonTest.)
+- APK inspected locally (downloaded from the release):
+  `aapt dump badging` → `package: name='ca.seansarrasin.giftbuying'
+  versionCode='1' versionName='1.0'`, `sdkVersion:'26'`,
+  `targetSdkVersion:'35'`; `apksigner verify` → signature valid, signer
+  SHA-256 `9e17e4e01a08835ab92a31347953305aae801a4dd411e371ffb9f866190e9e70`
+  (dedicated Gift Buying keystore, JKS, repo secrets; local working copy
+  in `build-logs/keystore/`, gitignored). APK 673,864 bytes.
+- Published prerelease: tag `apk-v1-47656506624`, asset
+  `gift-buying-v1.apk` —
+  https://github.com/Sean864367/gift-buying-app/releases/download/apk-v1-47656506624/gift-buying-v1.apk
+- Data branch raw URL verified live (HTTP 200):
+  https://raw.githubusercontent.com/Sean864367/gift-buying-app/data/gift-data.json
+  The repo is public, matching the Fernie Cam pipeline (anonymous raw
+  fetches + release downloads from the phone require it).
+- Build history: three failed runs preceded the green one — two compile
+  errors (`GiftData` vs `GiftDataset`, `Locale.CA`), one contradictory
+  price-format test expectation (Prices' doc examples disagreed with
+  each other; the consistent zero-cents rule won, expectation and doc
+  corrected, no logic change), and a signing failure from the JDK 25
+  keytool's default PKCS12 store (its differing key password is not
+  readable by AGP — keystore regenerated as JKS and verified locally
+  before re-uploading the secrets).
+- Unverified: on-device behaviour (install, rendering, actions) can only
+  be confirmed once Sean installs the APK — no emulator is viable in the
+  sandbox (same limitation as Fernie Cam vc1–vc4).
