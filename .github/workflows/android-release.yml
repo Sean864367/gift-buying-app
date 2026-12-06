@@ -55,16 +55,16 @@ jobs:
 
       - name: Stage APK
         run: |
-          cp app/build/outputs/apk/release/app-release.apk "gift-buying-v1.apk"
-          ls -la gift-buying-v1.apk
+          cp app/build/outputs/apk/release/app-release.apk "gift-buying-v2.apk"
+          ls -la gift-buying-v2.apk
 
       - name: Publish prerelease with APK asset
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          TAG="apk-v1-${{ github.run_id }}"
+          TAG="apk-v2-${{ github.run_id }}"
           gh release create "$TAG" --prerelease \
-            --title "Gift Buying v1 (${{ github.run_id }})" \
-            --notes "Signed release APK, v1: native Android companion to the Gift Buying dashboard. Browse all 8 people's gift rows with photos, prices and status chips; shortlist, mark bought, snooze 3 days, already-has-it, delete, move between people, and swap in similar reserve ideas — all stored on the phone and kept across list refreshes. The list itself refreshes from the dashboard's published data at launch. Sideload on the Pixel: download gift-buying-v1.apk, open it, allow install when prompted." \
-            gift-buying-v1.apk
+            --title "Gift Buying v2 (${{ github.run_id }})" \
+            --notes "Signed release APK, v2 (versionName 1.1): back navigation now follows the standing rule — swiping/pressing back returns to the previously viewed person instead of leaving the app, and only at the first person does back ask 'Leave Gift Buying?' (Stay / Leave) before exiting. Everything else is unchanged from v1: browse all 8 people's gift rows with photos, prices and status chips; shortlist, mark bought, snooze 3 days, already-has-it, delete, move between people, and swap in similar reserve ideas — all stored on the phone and kept across list refreshes. Sideload on the Pixel: download gift-buying-v2.apk, open it, allow install when prompted." \
+            gift-buying-v2.apk
           echo "Published $TAG"

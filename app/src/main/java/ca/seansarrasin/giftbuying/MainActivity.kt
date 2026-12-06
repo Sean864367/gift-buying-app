@@ -1,6 +1,5 @@
 package ca.seansarrasin.giftbuying
 
-import android.app.Activity
 import android.app.AlertDialog
 import android.content.Intent
 import android.graphics.Color
@@ -15,6 +14,8 @@ import android.widget.ImageView
 import android.widget.LinearLayout
 import android.widget.TextView
 import android.widget.Toast
+import androidx.activity.ComponentActivity
+import androidx.activity.OnBackPressedCallback
 import java.util.concurrent.Executors
 
 /**
@@ -25,8 +26,13 @@ import java.util.concurrent.Executors
  * then the bundled copy). Actions are LOCAL to the phone (v1): each one
  * appends an op to a persisted log that is re-applied over the dataset,
  * so a data refresh never wipes on-phone actions. See SPEC.md.
+ *
+ * Back navigation (Sean's standing rule, Dec 6, 2026): back returns to
+ * the previously viewed person (see NavStack); only at the root — the
+ * person showing when the app opened, with nobody left to go back to —
+ * does back ask "Leave Gift Buying?" before exiting.
  */
-class MainActivity : Activity() {
+class MainActivity : ComponentActivity() {
 
     private val executor = Executors.newCachedThreadPool()
 
@@ -39,6 +45,7 @@ class MainActivity : Activity() {
     private var ops: MutableList<GiftOp> = mutableListOf()
     private var selectedKey: String? = null
     private var state: EffectiveState? = null
+    private val personNav = NavStack()
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -48,6 +55,18 @@ class MainActivity : Activity() {
         grid = findViewById(R.id.gift_grid)
         emptyText = findViewById(R.id.empty_text)
         findViewById<TextView>(R.id.refresh_button).setOnClickListener { refreshData(manual = true) }
+        onBackPressedDispatcher.addCallback(this, object : OnBackPressedCallback(true) {
+            override fun handleOnBackPressed() {
+                val previous = personNav.pop()
+                if (previous != null) {
+                    selectedKey = previous
+                    GiftPrefs.savePersonKey(this@MainActivity, previous)
+                    render()
+                } else {
+                    confirmExit()
+                }
+            }
+        })
 
         ops = GiftPrefs.loadOps(this).toMutableList()
         selectedKey = GiftPrefs.loadPersonKey(this)
@@ -131,9 +150,13 @@ class MainActivity : Activity() {
                 if (selected) Color.parseColor("#FFC94D") else Color.parseColor("#1B3644")
             )
             chip.setOnClickListener {
-                selectedKey = row.person.key
-                GiftPrefs.savePersonKey(this, row.person.key)
-                render()
+                val current = selectedKey
+                if (current != null && current != row.person.key) {
+                    personNav.push(current, row.person.key)
+                    selectedKey = row.person.key
+                    GiftPrefs.savePersonKey(this, row.person.key)
+                    render()
+                }
             }
             val lp = LinearLayout.LayoutParams(
                 ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT,
@@ -155,6 +178,15 @@ class MainActivity : Activity() {
         emptyText.text = "No gift ideas here right now."
         grid.visibility = if (cards.isEmpty()) View.GONE else View.VISIBLE
         grid.adapter = GiftAdapter(cards)
+    }
+
+    /** Root back press: confirm before leaving the app (standing rule). */
+    private fun confirmExit() {
+        AlertDialog.Builder(this)
+            .setTitle("Leave Gift Buying?")
+            .setNegativeButton("Stay", null)
+            .setPositiveButton("Leave") { _, _ -> finish() }
+            .show()
     }
 
     private fun currentCard(position: Int): GiftCard? {
